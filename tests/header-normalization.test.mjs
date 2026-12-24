@@ -79,7 +79,7 @@ for (const file of files) {
       const destination = language === 'ja' ? '英語に切り替え' : 'Switch to Japanese';
       assert.equal(languageButton.title, destination);
       assert.equal(languageButton.getAttribute('aria-label'), destination);
-      const expectedHelp = face ? (language === 'ja' ? '使い方と注意事項' : 'Help & notes') : t(cutter ? 'help' : 'helpTitle');
+      const expectedHelp = face ? (language === 'ja' ? '使い方と注意事項' : 'Help & notes') : t('helpTitle');
       assert.equal(helpButton.title, expectedHelp);
       assert.equal(helpButton.getAttribute('aria-label'), expectedHelp);
       const privacy = face ? get('localProcessingText').textContent : t(cutter ? 'privacy' : 'localBadge');
