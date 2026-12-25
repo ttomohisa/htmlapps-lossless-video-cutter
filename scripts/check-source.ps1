@@ -49,6 +49,7 @@ $allowedPathPrefixes = @(
   'app.config.json',
   'dependencies.json',
   'schemas/',
+  'scripts/expand-app-info.ps1', # Static source hyperlink in Help
   'scripts/build-self-extract.ps1',
   'scripts/verify-self-extract.ps1',
   'scripts/verify-standalone.ps1',

@@ -64,7 +64,7 @@ The application source is MIT. The generated standalone HTML includes an FFmpeg 
 ## Header normalization (1.0.1)
 
 - The language button shows EN in Japanese and JA in English. Its title and accessible name describe the destination in the current UI language.
-- Help retains its localized title and accessible name; the header version is v1.0.1.
+- Keep the localized Help title and accessible name. Show the release version in About this app and in the desktop footer.
 
 ## Icon refresh (1.0.2)
 
@@ -90,3 +90,11 @@ Restore the round bottom dot in the Help question-mark icon without changing lay
 - The result's saved duration is sourced from the completed file's browser media metadata when available. Before or without usable metadata, any duration is marked as approximate and uses the **actual** (keyframe-aligned) start.
 - Avoid redundant copies when transferring the newly decoded WASM bytes and a whole MEMFS readFile output ArrayBuffer. This reduces peak usage but does not make the output streamable.
 - The app pins released Builder v1.10.8 and embeds its verified no-reencode runner. Its browser smoke covers reordered B frames, trailing AAC packets, two audio tracks, a compatible mov_text subtitle and full audio removal. Other video tracks, chapters, attachments and data streams are not preserved; unsupported container/codec combinations may fail.
+
+## Offline application information
+
+- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
+- Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
+- Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.

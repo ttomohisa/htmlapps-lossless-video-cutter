@@ -1,0 +1,50 @@
+{
+  "license": "MIT License",
+  "licenseHeading": "MIT License",
+  "copyright": "Copyright (c) 2026 ttomohisa",
+  "repository": "",
+  "includeNotices": true,
+  "bundled": [
+    {
+      "name": "Builder-MIT.txt",
+      "file": "licenses/bundled/ffmpeg-lossless-video-cutter-Builder-MIT.txt",
+      "sha256": "6aae9298146211ae3215c6b240b1b07b093dd28e31b5f5e4a6cbb1ee81e60e68"
+    },
+    {
+      "name": "Emscripten-LICENSE",
+      "file": "licenses/bundled/ffmpeg-lossless-video-cutter-Emscripten-LICENSE",
+      "sha256": "ade0cde45d85897f0264b37e651256428b77b45ef0363d5b97be8fecb4b6805a"
+    },
+    {
+      "name": "Emscripten-compiler-rt-LICENSE.txt",
+      "file": "licenses/bundled/ffmpeg-lossless-video-cutter-Emscripten-compiler-rt-LICENSE.txt",
+      "sha256": "84da0b2632d45749f68ac28bdb29a1ee1af85d9d0e9d94a0ffbc867f6bc0f0c4"
+    },
+    {
+      "name": "Emscripten-musl-COPYRIGHT",
+      "file": "licenses/bundled/ffmpeg-lossless-video-cutter-Emscripten-musl-COPYRIGHT",
+      "sha256": "0bde53fa8463607dabc042781006df1f3dc8e0f738ccef65e66619559aec6c97"
+    },
+    {
+      "name": "FFmpeg-COPYING.LGPLv2.1",
+      "file": "licenses/bundled/ffmpeg-lossless-video-cutter-FFmpeg-COPYING.LGPLv2.1",
+      "sha256": "698d35cd2668df9ac1e8b656a786412ad06ad00a43eac9d10907e7ff3d725ea7"
+    },
+    {
+      "name": "FFmpeg-LICENSE.md",
+      "file": "licenses/bundled/ffmpeg-lossless-video-cutter-FFmpeg-LICENSE.md",
+      "sha256": "e708b271eead3b09dc67076baf05ce30a8856f48ba5065cc8cdeafe97b41b21e"
+    },
+    {
+      "name": "FFmpeg WASM Builder lossless-video-cutter · THIRD_PARTY_NOTICES.md",
+      "file": "licenses/bundled/ffmpeg-lossless-video-cutter-THIRD_PARTY_NOTICES.md",
+      "sha256": "d834f55ebf65564cfeef73dfa6747185d347524733c52bc13d130fd77c1d525d"
+    }
+  ],
+  "sources": [
+    {
+      "component": "FFmpeg WASM Builder lossless-video-cutter",
+      "sha256": "8faee9effad8fdab5a8d2f61df3e462fd5ec191020ceda012435d0cc6d8363ac"
+    }
+  ]
+}

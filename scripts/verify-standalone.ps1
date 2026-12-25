@@ -27,7 +27,13 @@ if ($content -notmatch '__FFMPEG_WASM_PROGRESS__') { $errors.Add("Lossless cutte
 if ($content -notmatch 'WORKERFS') { $errors.Add("WORKERFS support was not found in the standalone runtime.") }
 if ($content -notmatch 'workerfs/input') { $errors.Add("WORKERFS input path contract was not found.") }
 if ($content -notmatch 'actual-start=') { $errors.Add("Keyframe-aligned actual-start reporting was not found.") }
-if ($content -match '@ffmpeg/core|ffmpeg-core\.js|libx264|libx265|libvpx-vp9') { $errors.Add("Unexpected legacy/transcoding FFmpeg references remain in the standalone output.") }
+# The upstream licensing guide lists optional codecs that are not compiled here.
+# Exclude only its exact, HTML-escaped text. Continue checking every other occurrence.
+$guidePath = Join-Path (Split-Path -Parent $PSScriptRoot) 'licenses/bundled/ffmpeg-lossless-video-cutter-FFmpeg-LICENSE.md'
+$guide = [IO.File]::ReadAllText($guidePath, [Text.Encoding]::UTF8).Trim().Replace("`r`n", "`n")
+$guideBlock = '<pre>' + [Net.WebUtility]::HtmlEncode($guide) + '</pre>'
+if (!$content.Contains($guideBlock)) { $errors.Add("Missing FFmpeg license guide.") }
+if ($content.Replace($guideBlock, '') -match '@ffmpeg/core|ffmpeg-core\.js|libx264|libx265|libvpx-vp9') { $errors.Add("Unexpected legacy/transcoding FFmpeg references remain in the standalone output.") }
 if ($content -match 'state\.file\.arrayBuffer\s*\(') { $errors.Add("The full input file must not be copied with file.arrayBuffer(); use WORKERFS.") }
 
 if ($errors.Count -gt 0) {

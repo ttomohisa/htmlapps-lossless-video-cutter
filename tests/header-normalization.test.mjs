@@ -30,9 +30,16 @@ function objectBlock(source, start) {
 
 for (const file of files) {
   const html = fs.readFileSync(path.resolve(root, file), 'utf8');
-  test(`${file}: header version matches three-part app version`, () => {
+  test(`${file}: footer and Help version match three-part app version`, () => {
     assert.match(config.version, /^\d+\.\d+\.\d+$/);
-    assert.equal(html.match(/class="version-badge"[^>]*>([^<]+)/)?.[1], `v${config.version}`);
+    {
+    const expected = /(?:^|[\\/])src[\\/]/.test(file) ? '<!--BK:VERSION-->' : config.version;
+    assert.doesNotMatch(html, /<[^>]*\b(?:class="version(?:-badge)?"|id="versionBadge")/);
+    const footer = html.match(/<footer\b[^>]*data-bk-footer[\s\S]*?<\/footer>/)[0];
+    const about = html.match(/<details [^>]*data-bk-about[^>]*>[\s\S]*?<dd[^>]*>([^<]*(?:<!--BK:VERSION-->)?[^<]*)<\/dd>/);
+    assert.ok(footer.includes('v' + expected));
+    assert.equal(about[1].replace(/^v/, ''), expected);
+  }
     if (!file.startsWith('src/') && appId !== 'face-redactor') {
       const embeddedStart = html.search(/const APP_CONFIG\s*=/);
       assert.ok(embeddedStart >= 0, 'built app config exists');

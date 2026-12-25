@@ -236,3 +236,7 @@ Use Node.js 24 or newer and PowerShell to run `./scripts/check-repository.ps1`. 
 The saved-video duration is read from the resulting media when your browser supports its container/codec; otherwise, the UI shows an approximate duration derived from the requested end and actual keyframe-aligned start. This estimate is not a promise of frame-accurate cutting.
 
 The Builder v1.10.8 runtime copies one selected video track, every audio track (unless **Remove audio** is enabled), and subtitle tracks supported by the destination container. Unsupported subtitle codecs may be omitted, and an incompatible audio/container combination can cause the cut to fail. Other video, chapter, attachment, and data streams are not preserved. End points are presentation-time targets, not always exact saved boundaries: B-frame reference pictures can extend the saved tail slightly. Large outputs can still exhaust browser memory despite slice-backed input.
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
