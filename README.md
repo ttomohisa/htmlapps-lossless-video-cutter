@@ -243,4 +243,4 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 
 ## v1.0.7
 
-Keep edits when an empty video is selected. Improve mobile navigation contrast and translate the end time placeholder.
+Keep edits when an empty video is selected. Improve mobile navigation contrast and translate the end time placeholder. Preserve an active time edit when video metadata arrives.

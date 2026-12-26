@@ -101,4 +101,4 @@ Restore the round bottom dot in the Help question-mark icon without changing lay
 
 ## v1.0.7 — Interaction requirements
 
-Keep edits when an empty video is selected. Improve mobile navigation contrast and translate the end time placeholder.
+Keep edits when an empty video is selected. Improve mobile navigation contrast and translate the end time placeholder. Preserve an active time edit when video metadata arrives.

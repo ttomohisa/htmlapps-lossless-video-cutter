@@ -35,6 +35,10 @@ async function runCase(browser, language, width, height) {
     // The source is synthetic and ships with the repository. Run a bounded
     // cut to exercise file selection, WORKERFS, true WASM execution and export.
     await page.locator('#endInput').fill('0:01.200');
+    // Metadata events may arrive between typing and committing a value.
+    await page.waitForFunction(() => Number.isFinite(document.querySelector('#sourcePreview').duration));
+    await page.locator('#sourcePreview').evaluate(el => el.dispatchEvent(new Event('loadedmetadata')));
+    assert.equal(await page.locator('#endInput').inputValue(), '0:01.200', 'preserve the active time edit');
     await page.locator('#endInput').press('Tab');
     await page.locator(width <= 640 ? '#mobileInlineCutButton' : '#cutButton').click();
     if (await page.locator('#fullRangeDialog').isVisible())
@@ -98,6 +102,13 @@ async function runErrorRecovery(browser) {
   try {
     await page.goto(pathToFileURL(path.resolve(__dirname, '../dist/index.html')).href);
     await page.locator('#fileInput').setInputFiles({
+      name: 'empty.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(0)
+    });
+    await page.getByText(/空の動画.*別の動画/).waitFor();
+    assert.equal(await page.locator('#filePanel.is-visible').count(), 0);
+    assert.equal(await page.locator('#sourcePreview').getAttribute('src'), null);
+    await page.locator('.toast.error').waitFor({state:'hidden'});
+    await page.locator('#fileInput').setInputFiles({
       name: 'damaged.mp4', mimeType: 'video/mp4',
       buffer: Buffer.from('not an MP4 video file')
     });
@@ -119,6 +130,10 @@ async function runErrorRecovery(browser) {
     );
     await page.locator('#filePanel.is-visible').waitFor({timeout: 12000});
     await page.locator('#endInput').fill('0:01.200');
+    // Metadata events may arrive between typing and committing a value.
+    await page.waitForFunction(() => Number.isFinite(document.querySelector('#sourcePreview').duration));
+    await page.locator('#sourcePreview').evaluate(el => el.dispatchEvent(new Event('loadedmetadata')));
+    assert.equal(await page.locator('#endInput').inputValue(), '0:01.200', 'preserve the active time edit');
     await page.locator('#endInput').press('Tab');
     await page.locator('#cutButton').click();
     await page.locator('#resultCard.is-visible').waitFor({timeout: 100000});

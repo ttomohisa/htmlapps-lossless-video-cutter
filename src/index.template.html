@@ -282,7 +282,7 @@
     }
     function markPreviewUnavailable(){
       els.previewShell.classList.add('is-unavailable');renderPlaybackState();renderControls();
-      if(!Number.isFinite(state.duration)){renderAll();renderInputs(true);toast(t('metadataFailed'))}
+      if(!Number.isFinite(state.duration)){renderAll();toast(t('metadataFailed'))}
     }
     function resetTimelineVisuals(){for(const[input,value]of[[els.startRange,'0'],[els.endRange,'1']]){input.min='0';input.max='1';input.value=value;input.disabled=true;input.classList.remove('is-active')}els.timelineSelected.style.left='0%';els.timelineSelected.style.width='100%';els.startEdge.style.left='0%';els.endEdge.style.left='100%';els.playhead.style.left='0%';els.playhead.classList.remove('is-dragging');els.keyframeMarker.hidden=true;els.timeline.classList.remove('is-adjusted');els.timelineSelection.textContent=`${formatTime(0)} → ${t('toEnd')}`;els.timelineDuration.textContent='—';els.timelineEndLabel.textContent='—';els.currentTimeChip.textContent=formatCompactTime(0);els.playheadTime.textContent=formatTime(0);els.timelineGuideResult.hidden=true;els.timelineGuideResult.textContent='';clearFilmstrip()}
     function clearFile(){if(state.processing)return;clearPendingReplacement();releaseSource();releaseOutput();state.file=null;state.duration=NaN;state.start=0;state.end=null;state.container=null;state.actualStart=NaN;state.lastRequestedStart=NaN;state.lastRequestedEnd=NaN;els.fileInput.value='';els.outputFilename.value='';els.outputFilename.disabled=true;els.dropZone.hidden=false;els.filePanel.classList.remove('is-visible');els.previewShell.classList.remove('is-unavailable');els.cutButton.disabled=true;els.mobileCutButton.disabled=true;els.mobileInlineCutButton.disabled=true;els.mobileSaveButton.disabled=true;resetTimelineVisuals();renderPlaybackState();renderAll()}
@@ -296,7 +296,8 @@
         state.start=Math.max(0,Math.min(state.start,state.end-.01));
       }
       if(oldStart!==state.start||oldEnd!==state.end){state.actualStart=NaN;state.lastRequestedStart=NaN;state.lastRequestedEnd=NaN}
-      renderAll();renderInputs(true);
+      // renderAll refreshes inactive fields. Metadata must not replace a time still being typed.
+      renderAll();
     }
     function selectFile(file){if(!file||state.processing)return;const container=containerFor(file.name);if(!container){toast(t('invalidFile'),'error');els.fileInput.value='';return}clearPendingReplacement();releaseSource();releaseOutput();state.file=file;state.container=container;state.duration=NaN;state.start=0;state.end=null;state.actualStart=NaN;state.lastRequestedStart=NaN;state.lastRequestedEnd=NaN;resetTimelineVisuals();state.sourceUrl=URL.createObjectURL(file);els.sourcePreview.src=state.sourceUrl;els.filmstripProbe.src=state.sourceUrl;els.previewShell.classList.remove('is-unavailable');els.sourcePreview.load();els.filmstripProbe.load();els.outputFilename.value=defaultOutputFilename();els.outputFilename.disabled=true;renderPlaybackState();els.dropZone.hidden=true;els.filePanel.classList.add('is-visible');els.cutButton.disabled=false;els.mobileCutButton.disabled=false;els.mobileInlineCutButton.disabled=false;els.mobileSaveButton.disabled=true;renderAll()}
     // Validate a bounded candidate before changing either the selection or its saved result.

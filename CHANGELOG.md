@@ -2,7 +2,7 @@
 
 ## 1.0.7 - 2026-12-26
 
-- Keep edits when an empty video is selected. Improve mobile navigation contrast and translate the end time placeholder.
+- Keep edits when an empty video is selected. Improve mobile navigation contrast and translate the end time placeholder. Preserve an active time edit when video metadata arrives.
 
 ## 1.0.6 - 2026-11-14
 
