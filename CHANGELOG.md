@@ -1,5 +1,9 @@
 
 
+## 1.0.8 - 2026-12-27
+
+- Heading levels now follow the structure of the workspace for easier navigation.
+
 ## 1.0.7 - 2026-12-26
 
 - Keep edits when an empty video is selected. Improve mobile navigation contrast and translate the end time placeholder. Preserve an active time edit when video metadata arrives.
