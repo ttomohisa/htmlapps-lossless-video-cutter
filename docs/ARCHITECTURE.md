@@ -2,7 +2,7 @@
 
 ```text
 Repository build time
-  dependencies.json (Builder v1.1.0 pinned)
+  dependencies.json (Builder v1.10.8 pinned)
        ↓
   GitHub Release + SHA256SUMS.txt
        ↓ verify
@@ -26,4 +26,4 @@ The Worker source is composed from the embedded Emscripten-generated `ffmpeg.js`
 
 The input file is not transferred as an ArrayBuffer. Browser `File` / `Blob` structured cloning preserves a Blob-backed object in the Worker, and WORKERFS reads slices synchronously when FFmpeg seeks/reads.
 
-The output remains MEMFS-backed in v1.0.0.
+FFmpeg writes the entire output to MEMFS. The Worker transfers the result buffer to the page for preview, saving and sharing. Large cuts can still exhaust browser memory even though WORKERFS reads the input in slices.
