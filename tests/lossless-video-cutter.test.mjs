@@ -189,7 +189,7 @@ for (const failureKind of ['constructor', 'postMessage', 'onerror', 'message-err
 
 test('export locks every source, range, and audio control until cancellation', async () => {
   const h = ready(); begin(h);
-  const ids = ['fileInput', 'changeFileButton', 'clearFileButton', 'newButton', 'startInput', 'endInput',
+  const ids = ['fileInput', 'fileFallbackButton', 'fileFallbackInput', 'changeFileButton', 'clearFileButton', 'newButton', 'startInput', 'endInput',
     'startRange', 'endRange', 'setStartCurrent', 'setEndCurrent', 'removeAudio', 'resetRangeButton'];
   for (const id of ids) assert.ok(h.els[id]?.disabled, `${id} is locked`);
   h.els.sourcePreview.dispatch('timeupdate'); h.els.languageButton.click();
@@ -200,6 +200,8 @@ test('export locks every source, range, and audio control until cancellation', a
 for (const [name, mutate] of [
   ['direct selectFile', h => h.selectFile(fileB)], ['direct clearFile', h => h.clearFile()],
   ['input change', h => h.els.fileInput.dispatch('change', {target: {files: [fileB]}})],
+  ['fallback click', h => h.els.fileFallbackButton.dispatch('click')],
+  ['fallback change', h => { h.els.fileFallbackInput.files = [fileB]; h.els.fileFallbackInput.dispatch('change'); }],
   ['drop', h => h.els.dropZone.dispatch('drop', {dataTransfer: {files: [fileB]}})],
   ['Change', h => h.els.changeFileButton.dispatch('click')], ['New', h => h.els.newButton.dispatch('click')],
   ['Remove', h => h.els.clearFileButton.dispatch('click')],
@@ -210,6 +212,7 @@ for (const [name, mutate] of [
     mutate(h); h.runChooserTimers();
     assert.equal(h.els.fileName.textContent, fileA.name); assert.deepEqual(range(h), before);
     assert.equal(job.worker.terminated, false); assert.equal(h.els.fileInput.clickCount, clicks);
+    assert.equal(h.els.fileFallbackInput.clickCount, 0);
     assert.equal(h.els.newVideoDialog.open, false);
     job.worker.emit('done', {data: new Uint8Array([1]).buffer}); await tick(); assert.equal(job.settled, true);
   });
@@ -357,6 +360,90 @@ test('a pending replacement cannot be confirmed while an export is active', asyn
 test('the first source selection never needs replacement confirmation', () => {
   for (const choose of [h => h.els.fileInput.dispatch('change', {target: {files: [fileA]}}), h => h.els.dropZone.dispatch('drop', {dataTransfer: {files: [fileA]}})]) {
     const h = harness(); choose(h); assert.equal(h.els.fileName.textContent, fileA.name); assert.equal(h.els.newVideoDialog.open, false);
+  }
+});
+
+test('the mobile file picker is available only before selection and after removal', () => {
+  const h = harness();
+  const {fileFallbackButton, fileFallbackInput, fileInput, newVideoDialog} = h.els;
+  assert.equal(fileFallbackButton.hidden, false);
+  fileFallbackButton.click();
+  assert.equal(fileFallbackInput.clickCount, 1);
+  fileFallbackInput.files = [fileA];
+  fileFallbackInput.value = fileA.name;
+  fileFallbackInput.dispatch('change');
+  assert.equal(h.els.fileName.textContent, fileA.name);
+  assert.equal(fileFallbackInput.value, '', 'the same file can be picked again');
+  assert.equal(newVideoDialog.open, false);
+  assert.equal(fileFallbackButton.hidden, true);
+  fileFallbackButton.dispatch('click');
+  assert.equal(fileFallbackInput.clickCount, 1, 'a stale click cannot open another picker');
+  h.els.changeFileButton.click();
+  assert.equal(newVideoDialog.open, true);
+  assert.equal(fileInput.clickCount, 0);
+  h.els.newVideoCancel.click();
+  h.els.clearFileButton.click();
+  assert.equal(fileFallbackButton.hidden, false);
+  fileFallbackButton.click();
+  assert.equal(fileFallbackInput.clickCount, 2);
+});
+
+for (const id of ['fileInput', 'fileFallbackInput']) {
+  test(`${id} rejects empty or unsupported files and accepts the same five video extensions`, () => {
+    const h = harness(), input = h.els[id];
+    for (const file of [new File([], 'empty.mp4'), new File(['bad'], 'wrong.txt', {type: 'video/mp4'})]) {
+      input.files = [file];
+      input.value = file.name;
+      input.dispatch('change');
+      assert.equal(input.value, '');
+      assert.equal(visible(h, 'filePanel'), false);
+      assert.equal(h.els.sourcePreview.src, '');
+      assert.equal(h.els.fileFallbackButton.hidden, false);
+    }
+    input.dispatch('cancel');
+    for (const ext of ['mp4', 'm4v', 'mov', 'mkv', 'webm']) {
+      const file = new File(['video'], 'sample.' + ext);
+      input.files = [file];
+      input.dispatch('change');
+      assert.equal(h.els.fileName.textContent, file.name);
+      h.els.clearFileButton.click();
+    }
+  });
+}
+
+test('late mobile picker events cannot use Change approval or disturb an existing result', async () => {
+  const h = await complete(ready()), before = outputSnapshot(h);
+  const input = h.els.fileFallbackInput;
+  h.els.changeFileButton.click();
+  h.els.newVideoConfirm.click();
+  input.dispatch('cancel');
+  for (const files of [[fileB], [], [new File([], 'empty.mp4')], [new File(['bad'], 'wrong.txt')]]) {
+    input.files = files;
+    input.dispatch('change');
+    assert.equal(h.els.newVideoDialog.open, false);
+    assertOutputPreserved(h, before);
+  }
+  h.els.fileInput.dispatch('change', {target: {files: [fileB]}});
+  assert.equal(h.els.newVideoDialog.open, false, 'Change still owns its approval');
+  assert.equal(h.els.fileName.textContent, fileB.name);
+});
+
+test('Help, timeline and mobile navigation accessible names follow language changes', () => {
+  const h = ready({language: 'ja'});
+  const names = {
+    helpCloseButton: ['閉じる', 'Close'],
+    timeline: ['切り出し範囲', 'Cut range'],
+    startRange: ['開始', 'Start'],
+    endRange: ['終了', 'End'],
+    playhead: ['現在位置', 'Current position'],
+    mobileNav: ['モバイルナビゲーション', 'Mobile navigation'],
+  };
+  for (const language of ['ja', 'en', 'ja']) {
+    assert.equal(h.document.documentElement.lang, language);
+    for (const [id, [ja, en]] of Object.entries(names)) {
+      assert.equal(h.els[id].getAttribute('aria-label'), language === 'ja' ? ja : en, id);
+    }
+    h.els.languageButton.click();
   }
 });
 
