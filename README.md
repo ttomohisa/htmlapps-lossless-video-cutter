@@ -33,7 +33,7 @@ GitHub Pages delivers the initial HTML. After it loads, video preview, thumbnail
 - Reset range to restore the whole source without changing audio or filename choices
 - Locked source/range/audio controls while cutting, with safe Cancel and immediate retry
 - Save filename editing beside the result Save action
-- Save and Share actions after a successful cut
+- Save and Share buttons with icons after a successful cut
 - Mobile bottom action bar with Video / Range / Cut / Save
 - Actual start position shown after processing when keyframe alignment changes it
 - Start-position details collapsed by default for a simpler result view
@@ -67,7 +67,7 @@ Python, Node.js, and a local web server are not required. The build uses Windows
 
 ## Usage
 
-1. Choose or drop a supported video.
+1. Choose or drop a supported video. On mobile, try **Choose from files** if the video is missing from the media picker. Once a video is loaded, use **Change** to replace it.
 2. Drag the **S** and **E** handles to choose the range you want to keep.
 3. Drag the white playhead to preview another position without changing the selected range.
 4. Fine-tune Start / End with the time fields or the current-position buttons when needed.
@@ -149,8 +149,8 @@ Existing tags and published Releases are not moved or overwritten. Merging furth
 │  ├─ index.self-extract.html       # Generated self-extracting variant
 │  └─ dependency-manifest.json      # Exact dependency hashes/source links
 └─ .github/workflows/
-   ├─ build-standalone.yml          # Pull request standalone validation
-   ├─ validate.yml                  # Source/build validation
+   ├─ preview.yml                   # PRs into main use the validation build for previews
+   ├─ validate.yml                  # Shared PR and manual validation
    ├─ deploy-pages.yml              # Automatic Pages deployment from main
    └─ release.yml                   # Annotated version tag + GitHub Release on main
 ```
@@ -229,7 +229,9 @@ The generated standalone HTML also embeds the LGPL-2.1-or-later FFmpeg core desc
 
 ### Regression checks
 
-Use Node.js 24 or newer and PowerShell to run `./scripts/check-repository.ps1`. The check runs deterministic UI lifecycle/range tests against the template and generated standalone HTML, in addition to the source network boundary, verified FFmpeg build, self-extract verification, and root distribution parity checks. To run only the UI tests: `node --test tests/lossless-video-cutter.test.mjs`. These tests simulate Workers and media metadata; real media and browser checks remain complementary.
+Use Node.js 24 or newer and PowerShell to run `./scripts/check-repository.ps1`. It tests the template and generated app, checks the runtime network restrictions, verifies the FFmpeg release and both HTML variants, and compares the root distribution with `dist/index.html`. To run just the UI tests with simulated Workers and media metadata, use `node --test tests/lossless-video-cutter.test.mjs`.
+
+PR validation and the Pages build on `main` also run `scripts/mobile-label.browser.cjs` and `scripts/cutter-e2e.browser.cjs` in Chromium. These checks exercise both languages, the mobile picker and a real cut and download using the embedded FFmpeg core.
 
 ## Current output limits (bundled Builder v1.10.8)
 
@@ -241,10 +243,4 @@ The Builder v1.10.8 runtime copies one selected video track, every audio track (
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
 
-## v1.0.7
-
-Keep edits when an empty video is selected. Improve mobile navigation contrast and translate the end time placeholder. Preserve an active time edit when video metadata arrives.
-
-## v1.0.8
-
-Heading levels now follow the structure of the workspace for easier navigation.
+See the [changelog](CHANGELOG.md) for release history.

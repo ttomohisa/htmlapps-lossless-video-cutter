@@ -57,6 +57,8 @@ The application source is MIT. The generated standalone HTML includes an FFmpeg 
 
 - The save filename is editable beside the result Save action after cutting, with the extension normalized to the selected output container.
 - Choosing another video from the result asks for confirmation first. Cancelling the system file picker keeps the current video intact.
+- On mobile, **ファイルから選択 / Choose from files** is available only before a video is loaded. Keep the system file browser available when the media picker omits a video. Both inputs reject empty files and unsupported extensions. Disable both while cutting.
+- Use the active language for the accessible names of the Help close button, timeline group, start and end sliders, playhead and mobile navigation.
 - Replacing the source resets the S/E handles, playhead, filmstrip, and keyframe marker before metadata for the new source is applied.
 - On phones, use a fixed bottom action bar modeled on Browser Kitty's Document Scanner: Video / Range / Cut / Save. Save stays disabled until a cut succeeds.
 - Save, Share, and source-change actions use icons as well as text where space allows.

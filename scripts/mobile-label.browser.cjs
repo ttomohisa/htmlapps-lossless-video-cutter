@@ -53,6 +53,7 @@ async function main(){
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  if(width!==393)await page.screenshot({path:path.join(evidence,label+'.png')});
  await page.locator(width<=760&&cfg.phoneHelp?cfg.phoneHelp:cfg.help).click();
+ assert.ok(await page.getByRole('button',{name:language==='ja'?'閉じる':'Close',exact:true}).isVisible(),label+': accessible Help close name');
  await page.locator(cfg.scroll).evaluate(el=>{el.scrollTop=el.scrollHeight;});
  const bounds=await page.locator(cfg.end).evaluate(el=>{el.scrollIntoView({block:'end'});const r=el.getBoundingClientRect();let top=0,bottom=innerHeight;for(let p=el.parentElement;p;p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(s.overflowY)){const b=p.getBoundingClientRect();top=Math.max(top,b.top);bottom=Math.min(bottom,b.bottom);}}return{top:r.top,bottom:r.bottom,clipTop:top,clipBottom:bottom};});
  assert.ok(bounds.top>=bounds.clipTop-1&&bounds.bottom<=bounds.clipBottom+1,label+': Help end reachable '+JSON.stringify(bounds));

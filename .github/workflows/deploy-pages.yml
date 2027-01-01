@@ -19,11 +19,16 @@ jobs:
   build:
     runs-on: windows-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: read
     outputs:
       pages-ready: ${{ steps.pages-status.outputs.ready }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -33,6 +38,8 @@ jobs:
       - name: Build and verify standalone HTML
         shell: pwsh
         run: .\scripts\check-repository.ps1
+
+      - uses: ./.github/actions/browser-tests
 
       - name: Check whether GitHub Pages is enabled
         id: pages-status

@@ -1,7 +1,11 @@
 name: Validate standalone app
 
 on:
+  # PRs into main call this workflow from preview.yml so the same build
+  # supplies both validation and the static preview artifact.
+  workflow_call:
   pull_request:
+    branches-ignore: [main]
   workflow_dispatch:
 
 permissions:
@@ -10,15 +14,15 @@ permissions:
 jobs:
   validate:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: 24
-      - name: Check source network boundary
-        shell: powershell
-        run: .\scripts\check-source.ps1
-      - name: Build standalone HTML
+      - name: Build and verify standalone HTML
         shell: powershell
         run: .\scripts\check-repository.ps1
       - name: Verify versioned GitHub Release packaging
@@ -26,8 +30,9 @@ jobs:
         run: |
           $version = (Get-Content -Raw -Encoding UTF8 app.config.json | ConvertFrom-Json).version
           ./scripts/package-release.ps1 -Version $version
+      - uses: ./.github/actions/browser-tests
       - name: Upload validation artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: lossless-video-cutter
           path: |
@@ -35,5 +40,18 @@ jobs:
             dist/index.self-extract.html
             dist/dependency-manifest.json
             dist/self-extract-manifest.json
+            dist/.nojekyll
             lossless-video-cutter.html
+          include-hidden-files: true
           if-no-files-found: error
+          retention-days: 14
+      - name: Upload static preview site
+        if: github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pr-preview-site
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+          include-hidden-files: true

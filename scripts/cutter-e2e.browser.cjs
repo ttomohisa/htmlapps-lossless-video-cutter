@@ -28,10 +28,18 @@ async function runCase(browser, language, width, height) {
     assert.ok(await page.locator('#ffmpegSourceLink').getAttribute('href')
       .then(href => href.includes('/releases/download/v1.10.8/')));
 
-    await page.locator('#fileInput').setInputFiles(
-      path.resolve(__dirname, '../assets/lossless-video-cutter-en.mp4')
-    );
+    const sample = path.resolve(__dirname, '../assets/lossless-video-cutter-en.mp4');
+    const fallback = page.locator('#fileFallbackButton');
+    if (width <= 640) {
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), fallback.click()]);
+      assert.equal(await chooser.element().getAttribute('id'), 'fileFallbackInput');
+      await chooser.setFiles(sample);
+    } else {
+      assert.equal(await fallback.isVisible(), false);
+      await page.locator('#fileInput').setInputFiles(sample);
+    }
     await page.locator('#filePanel.is-visible').waitFor({timeout: 15000});
+    assert.equal(await fallback.isVisible(), false, label + ': only Change can reopen the picker');
     // The source is synthetic and ships with the repository. Run a bounded
     // cut to exercise file selection, WORKERFS, true WASM execution and export.
     await page.locator('#endInput').fill('0:01.200');
@@ -57,6 +65,15 @@ async function runCase(browser, language, width, height) {
     assert.equal(bytes.subarray(4, 8).toString('ascii'), 'ftyp', label + ': invalid MP4 header');
     assert.ok(bytes.includes(Buffer.from('moov')), label + ': missing movie header');
     assert.ok(bytes.includes(Buffer.from('mdat')), label + ': missing media data');
+    if (width <= 640) {
+      const result = await page.locator('#resultPreview').getAttribute('src');
+      await page.locator('#changeFileButton').click();
+      await page.locator('#newVideoCancel').click();
+      assert.equal(await page.locator('#resultPreview').getAttribute('src'), result);
+      assert.equal(await page.locator('#endInput').inputValue(), '0:01.200');
+      await page.locator('#clearFileButton').click();
+      assert.equal(await fallback.isVisible(), true, label + ': removal restores the picker');
+    }
     // After a completed export, changing the audio option must discard the
     // stale result; a second real WASM invocation must produce a silent MP4.
     if (width > 640) {
